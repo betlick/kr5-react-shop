@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import FormField from '../components/FormField';
 import { validateOrderForm } from '../utils/formValidation';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
 const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft';
 
@@ -73,25 +74,37 @@ function OrderPage() {
 
   return (
     <main className="app-main">
-        <section className="order-page">
-        <div className="order-page__header">
-            <h2>Заявка на консультацию</h2>
-            <p>
-            Заполните форму. Данные сохраняются как черновик в браузере.
-            </p>
-        </div>
+      <Paper
+        component="section"
+        elevation={2}
+        sx={{ p: 3, display: 'grid', gap: 3 }}
+      >
+        <Box>
+          <Typography variant="h5" component="h2" gutterBottom>
+            Заявка на консультацию
+          </Typography>
 
-        <form className="order-form" onSubmit={handleSubmit} noValidate>
-            <FormField
+          <Typography color="text.secondary">
+            Заполните форму. Данные сохраняются как черновик в браузере.
+          </Typography>
+        </Box>
+
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          noValidate
+          sx={{ display: 'grid', gap: 2 }}
+        >
+          <FormField
             label="Имя"
             name="name"
             value={formData.name}
             error={isSubmitted ? errors.name : ''}
             onChange={handleFieldChange}
             placeholder="Введите имя"
-            />
+          />
 
-            <FormField
+          <FormField
             label="E-mail"
             name="email"
             type="email"
@@ -99,9 +112,9 @@ function OrderPage() {
             error={isSubmitted ? errors.email : ''}
             onChange={handleFieldChange}
             placeholder="example@mail.ru"
-            />
+          />
 
-            <FormField
+          <FormField
             label="Телефон"
             name="phone"
             type="tel"
@@ -109,9 +122,9 @@ function OrderPage() {
             error={isSubmitted ? errors.phone : ''}
             onChange={handleFieldChange}
             placeholder="+7 999 000-00-00"
-            />
+          />
 
-            <FormField
+          <FormField
             label="Комментарий"
             name="comment"
             value={formData.comment}
@@ -119,36 +132,37 @@ function OrderPage() {
             onChange={handleFieldChange}
             placeholder="Кратко опишите задачу"
             as="textarea"
-            />
+          />
 
-            <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">
-                Отправить заявку
-            </button>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Button variant="contained" type="submit">
+              Отправить заявку
+            </Button>
 
-            <button
-                className="order-form__reset"
-                type="button"
-                onClick={() => {
+            <Button
+              variant="outlined"
+              type="button"
+              onClick={() => {
                 setFormData(initialFormData);
                 setFormMessage('');
                 setIsSubmitted(false);
                 localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-                }}
+              }}
             >
-                Очистить черновик
-            </button>
-            </div>
+              Очистить черновик
+            </Button>
+          </Stack>
 
-            {formMessage && (
-            <p className="form-message" aria-live="polite">
-                {formMessage}
-            </p>
-            )}
-        </form>
-        </section>
+          {formMessage && (
+            <Alert severity={isFormValid ? 'success' : 'warning'}>
+              {formMessage}
+            </Alert>
+          )}
+        </Box>
+      </Paper>
     </main>
-    );
+  );
+
 }
 
 export default OrderPage;

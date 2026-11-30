@@ -3,6 +3,7 @@ import ProductList from '../components/ProductList';
 import { getPreparedProducts } from '../utils/productUtils';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
+import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 
 
 function CatalogPage() {
@@ -82,27 +83,31 @@ function CatalogPage() {
   if (isLoading) {
     return (
       <main className="app-main">
-        <section className="catalog-page">
-          <p className="status-message">Загрузка товаров...</p>
-        </section>
+        <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
+          <CircularProgress />
+          <Typography sx={{ mt: 2 }}>Загрузка товаров...</Typography>
+        </Box>
       </main>
     );
   }
+
 
   if (error) {
     return (
       <main className="app-main">
-        <section className="catalog-page">
-          <h2>Не удалось загрузить каталог</h2>
-          <p className="status-message status-message--error">{error}</p>
+        <Box sx={{ display: 'grid', gap: 2 }}>
+          <Alert severity="error">
+            Не удалось загрузить каталог: {error}
+          </Alert>
 
-          <button className="button-link" type="button" onClick={handleRetry}>
+          <Button variant="contained" type="button" onClick={handleRetry}>
             Попробовать снова
-          </button>
-        </section>
+          </Button>
+        </Box>
       </main>
     );
   }
+
 
   return (
     <main className="app-main">
