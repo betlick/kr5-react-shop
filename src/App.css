@@ -349,6 +349,19 @@
   margin: 0;
 }
 
+.status-message {
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.status-message--error {
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
 @media (max-width: 768px) {
   .site-header__inner {
     align-items: flex-start;
@@ -359,7 +372,6 @@
     grid-template-columns: 1fr;
   }
 }
-
 
 @media (max-width: 768px) {
   .catalog-controls {
