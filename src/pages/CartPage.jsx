@@ -32,7 +32,7 @@ function CartContents({ cart }) {
               </Typography>
             </div>
             {product?.isAvailable && (
-              <Stack direction="row" alignItems="center" className="quantity-controls">
+              <Stack direction="row" sx={{ alignItems: 'center' }} className="quantity-controls">
                 <IconButton
                   aria-label={`Уменьшить количество ${product.name}`}
                   disabled={quantity <= 1}

@@ -3,7 +3,7 @@ import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 export default function LoadState({ error, retry, label = 'Загрузка каталога' }) {
   if (error) {
     return (
-      <Stack spacing={2} alignItems="flex-start">
+      <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
         <Alert severity="error">Не удалось загрузить данные. {error}</Alert>
         <Button variant="outlined" onClick={retry}>Попробовать снова</Button>
       </Stack>

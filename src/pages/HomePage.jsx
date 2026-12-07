@@ -16,7 +16,7 @@ export default function HomePage() {
         <div className="hero-copy">
           <h1>Звук для<br />вашего <em>трека.</em></h1>
           <p>Подберите инструментал для записи, послушайте превью и оформите заявку на лицензию.</p>
-          <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
             <Button component={Link} to="/catalog" variant="contained" endIcon={<ArrowForwardIcon />}>
               Слушать биты
             </Button>

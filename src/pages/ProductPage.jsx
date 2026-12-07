@@ -29,7 +29,7 @@ export default function ProductPage({ onAddToCart }) {
       <div className="product-layout">
         <BeatPreview key={product.id} product={product} />
         <div className="product-details">
-          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
             <Chip label={categories[product.category] ?? product.category} variant="outlined" />
             <Chip label={product.isAvailable ? 'Доступен для заявки' : 'Нет в наличии'} />
             {product.isFree && <Chip label="Free" size="small" />}
@@ -42,7 +42,7 @@ export default function ProductPage({ onAddToCart }) {
             <div><dt>Учебный рейтинг</dt><dd>{product.rating.toLocaleString('ru-RU')} / 5</dd></div>
             <div><dt>Учебная цена</dt><dd>{formatPrice(product.price)}</dd></div>
           </dl>
-          <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
             <Button variant="contained" disabled={!product.isAvailable} onClick={() => onAddToCart(product)}>
               В корзину
             </Button>

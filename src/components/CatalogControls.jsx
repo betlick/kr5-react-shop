@@ -42,7 +42,8 @@ export default function CatalogControls({ filters, onChange, onReset }) {
           <MenuItem value="title-asc">По названию</MenuItem>
         </TextField>
       </div>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap">
+      <Stack direction="row"
+        sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <FormControlLabel
           control={
             <Checkbox checked={freeOnly} onChange={(event) => onChange('freeOnly', event.target.checked)} />

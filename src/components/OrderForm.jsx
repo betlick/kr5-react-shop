@@ -126,7 +126,7 @@ export default function OrderForm({ products, requestedId, checkout }) {
         {errors.consent && <FormHelperText id="order-consent-error" error>{errors.consent}</FormHelperText>}
       </div>
 
-      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
         <Button
           variant="contained"
           type="submit"

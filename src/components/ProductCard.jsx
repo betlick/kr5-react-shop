@@ -14,7 +14,7 @@ export default function ProductCard({ product, onAddToCart }) {
         <span className="beat-image-arrow"><ArrowOutwardIcon fontSize="small" /></span>
       </Link>
       <CardContent className="beat-card-content">
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           <Chip label={categories[product.category] ?? product.category} size="small" variant="outlined" />
           {product.isFree && <Chip label="Free" size="small" />}
         </Stack>
@@ -24,7 +24,7 @@ export default function ProductCard({ product, onAddToCart }) {
         <Typography variant="body2" color="text.secondary">{product.author}</Typography>
       </CardContent>
       <CardActions className="beat-card-actions">
-        <Typography component="p" fontWeight={800}>{formatPrice(product.price)}</Typography>
+        <Typography component="p" sx={{ fontWeight: 800 }}>{formatPrice(product.price)}</Typography>
         <Button
           startIcon={<AddShoppingCartIcon />}
           variant="outlined"
