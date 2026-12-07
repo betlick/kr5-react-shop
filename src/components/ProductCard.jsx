@@ -2,7 +2,8 @@ import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import { Button, Card, CardActions, CardContent, Chip, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { categories, formatPrice, publicAsset } from '../utils/productUtils';
+import BeatCover from './BeatCover';
+import { categories, formatPrice } from '../utils/productUtils';
 
 export default function ProductCard({ product, onAddToCart }) {
   const productUrl = `/catalog/${product.id}`;
@@ -10,7 +11,7 @@ export default function ProductCard({ product, onAddToCart }) {
   return (
     <Card component="article" variant="outlined" className="beat-card">
       <Link to={productUrl} className="beat-image-link" aria-label={`Подробнее о ${product.name}`}>
-        <img src={publicAsset(product.image)} alt="" loading="lazy" />
+        <BeatCover youtubeId={product.youtubeId} />
         <span className="beat-image-arrow"><ArrowOutwardIcon fontSize="small" /></span>
       </Link>
       <CardContent className="beat-card-content">

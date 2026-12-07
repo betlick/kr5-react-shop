@@ -1,13 +1,8 @@
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { Button, Stack } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { publicAsset } from '../utils/productUtils';
-
-const photos = [
-  ['che_ss.jpg', 'Группа людей на музыкальном мероприятии'],
-  ['lucy.jpg', 'Человек возле трейлера'],
-  ['nine1.jpg', 'Музыкант на фоне светящегося экрана']
-];
+import PhotoGallery from '../components/PhotoGallery';
+import RecordArt from '../components/RecordArt';
 
 export default function HomePage() {
   return (
@@ -23,16 +18,7 @@ export default function HomePage() {
             <Button component={Link} to="/order" variant="outlined">Оставить заявку</Button>
           </Stack>
         </div>
-        <div className="hero-art">
-          <img
-            src={publicAsset('images/vinyl-still.png')}
-            srcSet={`${publicAsset('images/vinyl-still-320.png')} 320w, ${publicAsset('images/vinyl-still.png')} 480w`}
-            sizes="(max-width: 720px) 75vw, 420px"
-            width="480"
-            height="480"
-            alt="Виниловая пластинка в конверте"
-          />
-        </div>
+        <RecordArt />
       </section>
       <section className="home-catalog" aria-labelledby="home-catalog-title">
         <div className="section-heading">
@@ -42,11 +28,7 @@ export default function HomePage() {
           </div>
           <Button component={Link} to="/catalog" endIcon={<ArrowForwardIcon />}>Весь каталог</Button>
         </div>
-        <div className="photo-strip">
-          {photos.map(([image, alt]) => (
-            <img key={image} src={publicAsset(`images/${image}`)} alt={alt} loading="lazy" />
-          ))}
-        </div>
+        <PhotoGallery />
       </section>
     </>
   );

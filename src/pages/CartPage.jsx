@@ -3,10 +3,11 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { Link } from 'react-router-dom';
+import BeatCover from '../components/BeatCover';
 import LoadState from '../components/LoadState';
 import { useProducts } from '../hooks/useProducts';
 import { getCartSummary, MAX_QUANTITY } from '../utils/cart';
-import { formatPrice, publicAsset } from '../utils/productUtils';
+import { formatPrice } from '../utils/productUtils';
 
 function CartContents({ cart }) {
   const { data: products, isLoading, error, retry } = useProducts();
@@ -20,7 +21,7 @@ function CartContents({ cart }) {
       <ul className="cart-lines">
         {lines.map(({ productId, product, quantity }) => (
           <li className="cart-line" key={productId}>
-            {product && <img src={publicAsset(product.image)} alt="" />}
+            {product && <BeatCover youtubeId={product.youtubeId} />}
             <div className="cart-line-title">
               {product ? (
                 <Link className="text-link" to={`/catalog/${productId}`}>{product.name}</Link>

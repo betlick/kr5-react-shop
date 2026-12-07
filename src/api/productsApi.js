@@ -22,7 +22,9 @@ function isProduct(product) {
     Number.isFinite(product.price) &&
     Number.isFinite(product.rating) &&
     typeof product.isAvailable === 'boolean' &&
-    ['name', 'title', 'image', 'category', 'youtubeId', 'author', 'description'].every(
+    typeof product.youtubeId === 'string' &&
+    /^[A-Za-z0-9_-]{11}$/.test(product.youtubeId) &&
+    ['name', 'title', 'category', 'author', 'description'].every(
       (field) => typeof product[field] === 'string'
     );
 }

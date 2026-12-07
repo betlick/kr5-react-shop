@@ -123,6 +123,8 @@
 .hero-art {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 12px;
   padding: clamp(12px, 3vw, 35px);
   background: radial-gradient(ellipse at 38% 36%, #d7dce0, #a5b4c3 68%, #8e9ba8);
 }
@@ -131,7 +133,17 @@
   width: min(100%, 440px);
   height: auto;
   mix-blend-mode: multiply;
+  clip-path: circle(50%);
+  animation: record-spin 8s linear infinite paused;
 }
+
+.record-disc[data-playing="true"] { animation-play-state: running; }
+
+@keyframes record-spin {
+  to { transform: rotate(360deg); }
+}
+
+.hero-art .record-toggle { background-color: var(--surface); }
 
 .home-catalog { margin-top: 40px; }
 
@@ -149,18 +161,56 @@
   color: var(--muted);
 }
 
-.photo-strip, .beat-grid, .catalog-fields {
+.beat-grid, .catalog-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
-.photo-strip img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+.photo-gallery {
+  overflow: hidden;
+  border: 1px solid var(--border);
   border-radius: 12px;
+  background: var(--surface);
 }
+
+.gallery-slide {
+  touch-action: pan-y;
+  background: #d4d8dd;
+}
+
+.gallery-slide img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  user-select: none;
+}
+
+.gallery-controls, .gallery-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.gallery-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 12px;
+}
+
+.gallery-counter {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+}
+
+.gallery-buttons [aria-current="true"] .gallery-dot { background: var(--primary); }
 
 .page-stack { display: grid; gap: 24px; }
 
@@ -373,7 +423,7 @@
 @media (max-width: 720px) {
   .hero, .product-layout, .catalog-fields { grid-template-columns: 1fr; }
   .hero-art img { max-width: 290px; }
-  .photo-strip { gap: 8px; }
+  .gallery-slide img { aspect-ratio: 16 / 9; }
 }
 
 @media (max-width: 520px) {

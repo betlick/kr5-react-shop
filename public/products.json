@@ -12,7 +12,6 @@
     "price": 1490,
     "isAvailable": true,
     "rating": 4.8,
-    "image": "images/nine1.jpg",
     "description": "Сэмпловый type beat в стилистике Nine Vicious для записи рэп-вокала.",
     "youtubeId": "kIURX1Ku31Y",
     "embedAvailable": true
@@ -30,7 +29,6 @@
     "price": 1790,
     "isAvailable": true,
     "rating": 4.7,
-    "image": "images/protect.jpg",
     "description": "Сэмпловый инструментал от auguxt в стилистике Nine Vicious.",
     "youtubeId": "oRbOh9WSYxc",
     "embedAvailable": true
@@ -49,7 +47,6 @@
     "price": 1990,
     "isAvailable": true,
     "rating": 4.6,
-    "image": "images/lucy.jpg",
     "description": "Type beat от jissa с ориентирами на звучание Tana и UntilJapan.",
     "youtubeId": "LorADAaQas0",
     "embedAvailable": true
@@ -68,7 +65,6 @@
     "price": 1290,
     "isAvailable": true,
     "rating": 4.5,
-    "image": "images/eye-to-eye-thumb.jpg",
     "description": "Инструментал от mitchxy в стилистике UntilJapan и Nosaint.",
     "youtubeId": "fJrh2Ttu4oI",
     "embedAvailable": false
@@ -86,7 +82,6 @@
     "price": 990,
     "isAvailable": true,
     "rating": 4.4,
-    "image": "images/nine1.jpg",
     "description": "Инструментал от auguxt с отсылкой к звучанию Nine Vicious.",
     "youtubeId": "eRfVBsRiotg",
     "embedAvailable": false
@@ -105,7 +100,6 @@
     "price": 2490,
     "isAvailable": true,
     "rating": 4.9,
-    "image": "images/protect.jpg",
     "description": "Сэмпловый type beat от dwomad в духе Skaiwater и Nine Vicious.",
     "youtubeId": "V1ISrMMglfE",
     "embedAvailable": true
@@ -124,7 +118,6 @@
     "price": 2190,
     "isAvailable": true,
     "rating": 4.6,
-    "image": "images/che_ss.jpg",
     "description": "Инструментал от cartier в стилистике Tezzus и Che.",
     "youtubeId": "m8gCKQlib84",
     "embedAvailable": true
@@ -142,7 +135,6 @@
     "price": 1590,
     "isAvailable": true,
     "rating": 4.7,
-    "image": "images/vinyl-still-320.png",
     "description": "Сэмпловый бит от prodjosiah3 в стилистике Nine Vicious.",
     "youtubeId": "fF0PvjpSh_A",
     "embedAvailable": true

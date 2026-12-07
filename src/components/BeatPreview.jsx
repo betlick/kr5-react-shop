@@ -1,7 +1,7 @@
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { Button, Stack } from '@mui/material';
 import { useState } from 'react';
-import { publicAsset } from '../utils/productUtils';
+import BeatCover from './BeatCover';
 
 export default function BeatPreview({ product }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -20,7 +20,7 @@ export default function BeatPreview({ product }) {
           />
         ) : (
           <>
-            <img src={publicAsset(product.image)} alt="" />
+            <BeatCover youtubeId={product.youtubeId} />
             {product.embedAvailable && (
               <Button
                 variant="contained"
