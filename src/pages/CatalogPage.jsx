@@ -7,7 +7,7 @@ import { getPreparedProducts } from '../utils/productUtils';
 
 const initialFilters = { query: '', category: 'all', sort: 'default', freeOnly: false };
 
-export default function CatalogPage({ onAddToCart }) {
+export default function CatalogPage({ cartQuantities, onAddToCart }) {
   const [filters, setFilters] = useState(initialFilters);
   const { data, isLoading, error, retry } = useProducts();
   const visibleProducts = getPreparedProducts(data ?? [], filters);
@@ -33,7 +33,11 @@ export default function CatalogPage({ onAddToCart }) {
             onReset={() => setFilters(initialFilters)}
           />
           <p className="results-count" role="status">Найдено битов: {visibleProducts.length}</p>
-          <ProductList products={visibleProducts} onAddToCart={onAddToCart} />
+          <ProductList
+            products={visibleProducts}
+            cartQuantities={cartQuantities}
+            onAddToCart={onAddToCart}
+          />
         </>
       )}
     </section>

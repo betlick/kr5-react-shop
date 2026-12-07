@@ -1,11 +1,11 @@
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
-import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
-import { Button, Card, CardActions, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Card, CardActions, CardContent, Chip, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
+import AddToCart from './AddToCart';
 import BeatCover from './BeatCover';
 import { categories, formatPrice } from '../utils/productUtils';
 
-export default function ProductCard({ product, onAddToCart }) {
+export default function ProductCard({ product, quantity, onAddToCart }) {
   const productUrl = `/catalog/${product.id}`;
 
   return (
@@ -26,15 +26,7 @@ export default function ProductCard({ product, onAddToCart }) {
       </CardContent>
       <CardActions className="beat-card-actions">
         <Typography component="p" sx={{ fontWeight: 800 }}>{formatPrice(product.price)}</Typography>
-        <Button
-          startIcon={<AddShoppingCartIcon />}
-          variant="outlined"
-          size="small"
-          disabled={!product.isAvailable}
-          onClick={() => onAddToCart(product)}
-        >
-          {product.isAvailable ? 'В корзину' : 'Недоступно'}
-        </Button>
+        <AddToCart product={product} quantity={quantity} onAdd={onAddToCart} />
       </CardActions>
     </Card>
   );

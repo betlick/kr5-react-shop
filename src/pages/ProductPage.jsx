@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { Button, Chip, Stack, Typography } from '@mui/material';
+import AddToCart from '../components/AddToCart';
 import BeatPreview from '../components/BeatPreview';
 import LoadState from '../components/LoadState';
 import { useProducts } from '../hooks/useProducts';
 import { categories, formatPrice } from '../utils/productUtils';
 
-export default function ProductPage({ onAddToCart }) {
+export default function ProductPage({ cartQuantities, onAddToCart }) {
   const { productId } = useParams();
   const { data: product, isLoading, error, retry } = useProducts(productId);
 
@@ -43,9 +44,13 @@ export default function ProductPage({ onAddToCart }) {
             <div><dt>Учебная цена</dt><dd>{formatPrice(product.price)}</dd></div>
           </dl>
           <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-            <Button variant="contained" disabled={!product.isAvailable} onClick={() => onAddToCart(product)}>
-              В корзину
-            </Button>
+            <AddToCart
+              product={product}
+              quantity={cartQuantities.get(product.id) ?? 0}
+              onAdd={onAddToCart}
+              variant="contained"
+              size="medium"
+            />
             {product.isAvailable && (
               <Button component={Link} to={`/order?product=${product.id}`} variant="outlined">Оставить заявку</Button>
             )}

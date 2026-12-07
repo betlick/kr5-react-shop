@@ -15,6 +15,7 @@ const ProductPage = lazy(() => import('./pages/ProductPage'));
 export default function App() {
   const { pathname } = useLocation();
   const cart = useCart();
+  const cartQuantities = new Map(cart.items.map(({ productId, quantity }) => [productId, quantity]));
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -32,8 +33,14 @@ export default function App() {
         <Suspense fallback={<LoadState label="Загрузка страницы" />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/catalog" element={<CatalogPage onAddToCart={addToCart} />} />
-            <Route path="/catalog/:productId" element={<ProductPage onAddToCart={addToCart} />} />
+            <Route
+              path="/catalog"
+              element={<CatalogPage cartQuantities={cartQuantities} onAddToCart={addToCart} />}
+            />
+            <Route
+              path="/catalog/:productId"
+              element={<ProductPage cartQuantities={cartQuantities} onAddToCart={addToCart} />}
+            />
             <Route path="/order" element={<OrderPage cartItems={cart.items} />} />
             <Route path="/cart" element={<CartPage cart={cart} />} />
             <Route path="*" element={<NotFoundPage />} />
