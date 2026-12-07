@@ -1,73 +1,25 @@
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import {
-  AppBar,
-  Badge,
-  Box,
-  Button,
-  Toolbar,
-  Typography
-} from '@mui/material';
-import { NavLink } from 'react-router-dom';
+import GraphicEqIcon from '@mui/icons-material/GraphicEq';
+import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
+import { Button } from '@mui/material';
+import { Link, NavLink } from 'react-router-dom';
 
-function Header() {
-  const getButtonVariant = ({ isActive }) => (isActive ? 'contained' : 'text');
-
+export default function Header({ cartCount }) {
   return (
-    <AppBar position="static">
-      <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography variant="h6" component="h1">
-            React Shop
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.85 }}>
-            Учебный интернет-магазин на React
-          </Typography>
-        </Box>
-
-        <Button
-          component={NavLink}
-          to="/"
-          end
-          color="inherit"
-          variant={getButtonVariant}
-        >
-          Главная
-        </Button>
-
-        <Button
-          component={NavLink}
-          to="/catalog"
-          color="inherit"
-          variant={getButtonVariant}
-        >
-          Каталог
-        </Button>
-
-        <Button
-          component={NavLink}
-          to="/order"
-          color="inherit"
-          variant={getButtonVariant}
-        >
-          Заявка
-        </Button>
-
-        <Button
-          component={NavLink}
-          to="/cart"
-          color="inherit"
-          variant={getButtonVariant}
-          startIcon={
-            <Badge badgeContent={0} color="secondary">
-              <ShoppingCartIcon />
-            </Badge>
-          }
-        >
-          Корзина
-        </Button>
-      </Toolbar>
-    </AppBar>
+    <header className="site-header">
+      <div className="site-shell header-inner">
+        <Link className="brand" to="/" aria-label="Beat Store, главная">
+          <span className="brand-icon"><GraphicEqIcon aria-hidden="true" /></span>
+          Beat Store
+        </Link>
+        <nav className="site-nav" aria-label="Основная навигация">
+          <Button component={NavLink} to="/" end>Главная</Button>
+          <Button component={NavLink} to="/catalog">Каталог</Button>
+          <Button component={NavLink} to="/order">Заявка</Button>
+          <Button component={NavLink} to="/cart" startIcon={<ShoppingCartOutlinedIcon />}>
+            Корзина <span className="cart-count" aria-live="polite">{cartCount}</span>
+          </Button>
+        </nav>
+      </div>
+    </header>
   );
 }
-
-export default Header;

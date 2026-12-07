@@ -1,84 +1,40 @@
-import {
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardMedia,
-  Chip,
-  Stack,
-  Typography
-} from '@mui/material';
+import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
+import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
+import { Button, Card, CardActions, CardContent, Chip, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
+import { categories, formatPrice, publicAsset } from '../utils/productUtils';
 
-function ProductCard({ product, onAddToCart }) {
-  const formattedPrice = `${product.price.toLocaleString('ru-RU')} руб.`;
+export default function ProductCard({ product, onAddToCart }) {
+  const productUrl = `/catalog/${product.id}`;
 
   return (
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {product.image && (
-        <CardMedia
-          component="img"
-          height="180"
-          image={product.image}
-          alt={product.title}
-        />
-      )}
-
-      <CardContent sx={{ flexGrow: 1 }}>
-        <Typography variant="h6" component="h2" gutterBottom>
-          {product.title}
-        </Typography>
-
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {product.description}
-        </Typography>
-
-        <Typography variant="h6" component="p" sx={{ mb: 1 }}>
-          {formattedPrice}
-        </Typography>
-
+    <Card component="article" variant="outlined" className="beat-card">
+      <Link to={productUrl} className="beat-image-link" aria-label={`Подробнее о ${product.name}`}>
+        <img src={publicAsset(product.image)} alt="" loading="lazy" />
+        <span className="beat-image-arrow"><ArrowOutwardIcon fontSize="small" /></span>
+      </Link>
+      <CardContent className="beat-card-content">
         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          <Chip label={product.category} size="small" variant="outlined" />
-
-          <Chip
-            label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-            color={product.isAvailable ? 'success' : 'default'}
-            size="small"
-          />
-
-          <Chip
-            label={`Рейтинг ${product.rating}`}
-            color="secondary"
-            size="small"
-            variant="outlined"
-          />
+          <Chip label={categories[product.category] ?? product.category} size="small" variant="outlined" />
+          {product.isFree && <Chip label="Free" size="small" />}
         </Stack>
+        <Typography variant="h5" component="h2">
+          <Link className="text-link" to={productUrl}>{product.name}</Link>
+        </Typography>
+        <Typography variant="body2" color="text.secondary">{product.author}</Typography>
       </CardContent>
-
-      <CardActions sx={{ px: 2, pb: 2 }}>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button
-            component={Link}
-            to={`/catalog/${product.id}`}
-            size="small"
-            variant="outlined"
-          >
-            Подробнее
-          </Button>
-
-          <Button
-            size="small"
-            variant="contained"
-            disabled={!product.isAvailable}
-            onClick={() => onAddToCart(product)}
-          >
-            {product.isAvailable ? 'Добавить' : 'Недоступно'}
-          </Button>
-        </Box>
+      <CardActions className="beat-card-actions">
+        <Typography component="p" fontWeight={800}>{formatPrice(product.price)}</Typography>
+        <Button
+          startIcon={<AddShoppingCartIcon />}
+          variant="outlined"
+          size="small"
+          disabled={!product.isAvailable}
+          onClick={() => onAddToCart(product)}
+        >
+          {product.isAvailable ? 'В корзину' : 'Недоступно'}
+        </Button>
       </CardActions>
     </Card>
   );
 }
-
-export default ProductCard;

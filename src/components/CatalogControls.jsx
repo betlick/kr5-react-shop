@@ -1,76 +1,56 @@
-import {
-  Box,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField
-} from '@mui/material';
+import { Button, Checkbox, FormControlLabel, MenuItem, Stack, TextField } from '@mui/material';
+import { categories } from '../utils/productUtils';
 
-function CatalogControls({
-  searchQuery,
-  selectedCategory,
-  sortType,
-  onSearchChange,
-  onCategoryChange,
-  onSortChange
-}) {
+export default function CatalogControls({ filters, onChange, onReset }) {
+  const { query, category, sort, freeOnly } = filters;
+
   return (
-    <Box
-      component="section"
-      aria-label="Управление каталогом"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          md: 'repeat(3, 1fr)'
-        },
-        gap: 2,
-        mb: 3
-      }}
-    >
-      <TextField
-        label="Поиск товара"
-        type="search"
-        value={searchQuery}
-        onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Введите название товара"
-        fullWidth
-      />
-
-      <FormControl fullWidth>
-        <InputLabel id="category-filter-label">Категория</InputLabel>
-        <Select
-          labelId="category-filter-label"
+    <section className="catalog-controls" aria-label="Управление каталогом">
+      <div className="catalog-fields">
+        <TextField
+          label="Поиск по названию"
+          type="search"
+          value={query}
+          onChange={(event) => onChange('query', event.target.value)}
+          placeholder="Например, finewine"
+          fullWidth
+        />
+        <TextField
           id="category-filter"
-          value={selectedCategory}
           label="Категория"
-          onChange={(event) => onCategoryChange(event.target.value)}
+          select
+          value={category}
+          onChange={(event) => onChange('category', event.target.value)}
+          fullWidth
         >
           <MenuItem value="all">Все категории</MenuItem>
-          <MenuItem value="kitchen">Кухня</MenuItem>
-          <MenuItem value="home">Дом</MenuItem>
-          <MenuItem value="electronics">Электроника</MenuItem>
-        </Select>
-      </FormControl>
-
-      <FormControl fullWidth>
-        <InputLabel id="sort-select-label">Сортировка</InputLabel>
-        <Select
-          labelId="sort-select-label"
+          {Object.entries(categories).map(([id, name]) => (
+            <MenuItem key={id} value={id}>{name}</MenuItem>
+          ))}
+        </TextField>
+        <TextField
           id="sort-select"
-          value={sortType}
           label="Сортировка"
-          onChange={(event) => onSortChange(event.target.value)}
+          select
+          value={sort}
+          onChange={(event) => onChange('sort', event.target.value)}
+          fullWidth
         >
           <MenuItem value="default">По умолчанию</MenuItem>
           <MenuItem value="price-asc">Сначала дешевле</MenuItem>
           <MenuItem value="price-desc">Сначала дороже</MenuItem>
-          <MenuItem value="title-asc">По названию А-Я</MenuItem>
-        </Select>
-      </FormControl>
-    </Box>
+          <MenuItem value="title-asc">По названию</MenuItem>
+        </TextField>
+      </div>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap">
+        <FormControlLabel
+          control={
+            <Checkbox checked={freeOnly} onChange={(event) => onChange('freeOnly', event.target.checked)} />
+          }
+          label="С пометкой free"
+        />
+        <Button type="button" onClick={onReset}>Сбросить фильтры</Button>
+      </Stack>
+    </section>
   );
 }
-
-export default CatalogControls;

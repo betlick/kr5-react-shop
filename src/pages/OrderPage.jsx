@@ -1,168 +1,208 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Alert, Button, Checkbox, CircularProgress, FormControlLabel, FormHelperText,
+  MenuItem, Stack, TextField
+} from '@mui/material';
 import FormField from '../components/FormField';
+import LoadState from '../components/LoadState';
+import { useProducts } from '../hooks/useProducts';
+import { getCartLines, getTotal } from '../utils/cart';
 import { validateOrderForm } from '../utils/formValidation';
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { formatPrice } from '../utils/productUtils';
+import { readStorage, writeStorage } from '../utils/storage';
 
-const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft';
+const DRAFT_KEY = 'kr5-react-shop-order-draft';
+const emptyForm = { name: '', email: '', phone: '', comment: '', consent: false };
+const fields = [
+  { name: 'name', label: 'Имя', required: true, autoComplete: 'name' },
+  { name: 'email', label: 'E-mail', type: 'email', required: true, autoComplete: 'email' },
+  { name: 'phone', label: 'Телефон', type: 'tel', required: true, autoComplete: 'tel' },
+  { name: 'comment', label: 'Комментарий', multiline: true }
+];
 
-const initialFormData = {
-  name: '',
-  email: '',
-  phone: '',
-  comment: ''
-};
-
-function OrderPage() {
-  const [formData, setFormData] = useState(initialFormData);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formMessage, setFormMessage] = useState('');
-
-  const errors = validateOrderForm(formData);
-  const isFormValid = Object.keys(errors).length === 0;
-
-  useEffect(() => {
-  const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);
-
-  if (!savedDraft) {
-    return;
-  }
-
-  try {
-    const parsedDraft = JSON.parse(savedDraft);
-
-    setFormData({
-      ...initialFormData,
-      ...parsedDraft
-    });
-  } catch {
-    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-  }
-}, []);
-
-    useEffect(() => {
-    localStorage.setItem(ORDER_DRAFT_STORAGE_KEY, JSON.stringify(formData));
-    }, [formData]);
-
-    function handleFieldChange(event) {
-    const { name, value } = event.target;
-
-    setFormData((prevFormData) => ({
-        ...prevFormData,
-        [name]: value
-    }));
-
-    setFormMessage('');
-    }
-
-    function handleSubmit(event) {
-    event.preventDefault();
-
-    setIsSubmitted(true);
-
-    if (!isFormValid) {
-        setFormMessage('Проверьте поля формы.');
-        return;
-    }
-
-    console.table(formData);
-
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
-    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-    setFormData(initialFormData);
-    setIsSubmitted(false);
-    }
-
-  return (
-    <main className="app-main">
-      <Paper
-        component="section"
-        elevation={2}
-        sx={{ p: 3, display: 'grid', gap: 3 }}
-      >
-        <Box>
-          <Typography variant="h5" component="h2" gutterBottom>
-            Заявка на консультацию
-          </Typography>
-
-          <Typography color="text.secondary">
-            Заполните форму. Данные сохраняются как черновик в браузере.
-          </Typography>
-        </Box>
-
-        <Box
-          component="form"
-          onSubmit={handleSubmit}
-          noValidate
-          sx={{ display: 'grid', gap: 2 }}
-        >
-          <FormField
-            label="Имя"
-            name="name"
-            value={formData.name}
-            error={isSubmitted ? errors.name : ''}
-            onChange={handleFieldChange}
-            placeholder="Введите имя"
-          />
-
-          <FormField
-            label="E-mail"
-            name="email"
-            type="email"
-            value={formData.email}
-            error={isSubmitted ? errors.email : ''}
-            onChange={handleFieldChange}
-            placeholder="example@mail.ru"
-          />
-
-          <FormField
-            label="Телефон"
-            name="phone"
-            type="tel"
-            value={formData.phone}
-            error={isSubmitted ? errors.phone : ''}
-            onChange={handleFieldChange}
-            placeholder="+7 999 000-00-00"
-          />
-
-          <FormField
-            label="Комментарий"
-            name="comment"
-            value={formData.comment}
-            error={isSubmitted ? errors.comment : ''}
-            onChange={handleFieldChange}
-            placeholder="Кратко опишите задачу"
-            as="textarea"
-          />
-
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <Button variant="contained" type="submit">
-              Отправить заявку
-            </Button>
-
-            <Button
-              variant="outlined"
-              type="button"
-              onClick={() => {
-                setFormData(initialFormData);
-                setFormMessage('');
-                setIsSubmitted(false);
-                localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-              }}
-            >
-              Очистить черновик
-            </Button>
-          </Stack>
-
-          {formMessage && (
-            <Alert severity={isFormValid ? 'success' : 'warning'}>
-              {formMessage}
-            </Alert>
-          )}
-        </Box>
-      </Paper>
-    </main>
-  );
-
+function readDraft() {
+  const stored = readStorage(DRAFT_KEY);
+  return Object.fromEntries(Object.entries(emptyForm).map(([field, initial]) => [
+    field,
+    typeof initial === 'string' && typeof stored?.[field] === 'string' ? stored[field] : initial
+  ]));
 }
 
-export default OrderPage;
+function OrderForm({ products, lines, requestedId, cartRequested, cartBlocked }) {
+  const [values, setValues] = useState(readDraft);
+  const [selectedId, setSelectedId] = useState(requestedId);
+  const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState('');
+  const [success, setSuccess] = useState('');
+  const errors = submitted ? validateOrderForm(values) : {};
+  const selectedProduct = products.find((product) => String(product.id) === selectedId);
+  const checkout = cartRequested && lines.length > 0 && !cartBlocked;
+
+  useEffect(() => {
+    const { name, email, phone, comment } = values;
+    const draft = { name, email, phone, comment };
+    writeStorage(DRAFT_KEY, Object.values(draft).some(Boolean) ? draft : null);
+  }, [values]);
+
+  useEffect(() => {
+    if (!pending) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setSuccess(pending);
+      setPending('');
+      setValues(emptyForm);
+      setSubmitted(false);
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+
+  function handleChange(event) {
+    const { name, type, value, checked } = event.target;
+    setValues((previous) => ({ ...previous, [name]: type === 'checkbox' ? checked : value }));
+    setSuccess('');
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (pending || cartBlocked) return;
+    setSubmitted(true);
+    if (Object.keys(validateOrderForm(values)).length > 0) return;
+
+    if (checkout) {
+      setPending(`Заявка на биты из корзины подготовлена. Итог: ${formatPrice(getTotal(lines))}.`);
+    } else {
+      setPending(selectedProduct
+        ? `Заявка на «${selectedProduct.name}» подготовлена.`
+        : 'Заявка на консультацию подготовлена.');
+    }
+  }
+
+  function clearDraft() {
+    setValues(emptyForm);
+    setSubmitted(false);
+    setSuccess('');
+  }
+
+  return (
+    <form className="order-form" noValidate onSubmit={handleSubmit}>
+      {checkout ? (
+        <section className="order-summary" aria-labelledby="order-items">
+          <h2 id="order-items">Биты из корзины</h2>
+          <ul>
+            {lines.map(({ product, quantity }) => (
+              <li key={product.id}>{product.name} × {quantity}</li>
+            ))}
+          </ul>
+          <strong>Итого {formatPrice(getTotal(lines))}</strong>
+        </section>
+      ) : (
+        <>
+          {cartRequested && !cartBlocked && (
+            <Alert severity="info">Корзина пуста. Можно выбрать один бит или оформить консультацию.</Alert>
+          )}
+          {cartBlocked && (
+            <Alert severity="warning">
+              В корзине есть недоступные биты. <Link to="/cart">Вернитесь в корзину</Link> и удалите их.
+            </Alert>
+          )}
+          {!cartBlocked && (
+            <TextField
+              id="order-product"
+              label="Что вас интересует"
+              select
+              fullWidth
+              value={selectedId}
+              disabled={Boolean(pending)}
+              onChange={(event) => {
+                setSelectedId(event.target.value);
+                setSuccess('');
+              }}
+            >
+              <MenuItem value="">Консультация</MenuItem>
+              {products.map((product) => (
+                <MenuItem key={product.id} value={String(product.id)}>{product.name}</MenuItem>
+              ))}
+            </TextField>
+          )}
+        </>
+      )}
+
+      <div className="order-fields">
+        {fields.map((field) => (
+          <FormField
+            key={field.name}
+            {...field}
+            value={values[field.name]}
+            error={errors[field.name]}
+            onChange={handleChange}
+            disabled={Boolean(pending)}
+          />
+        ))}
+      </div>
+
+      <div>
+        <FormControlLabel
+          control={
+            <Checkbox
+              name="consent"
+              checked={values.consent}
+              onChange={handleChange}
+              disabled={Boolean(pending)}
+              slotProps={{ input: { 'aria-describedby': errors.consent ? 'order-consent-error' : undefined } }}
+            />
+          }
+          label="Подтверждаю, что заявка учебная"
+        />
+        {errors.consent && <FormHelperText id="order-consent-error" error>{errors.consent}</FormHelperText>}
+      </div>
+
+      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+        <Button
+          variant="contained"
+          type="submit"
+          disabled={Boolean(pending) || cartBlocked}
+          startIcon={pending && <CircularProgress size={16} color="inherit" />}
+        >
+          {pending ? 'Подготовка заявки…' : 'Подготовить заявку'}
+        </Button>
+        <Button variant="outlined" type="button" disabled={Boolean(pending)} onClick={clearDraft}>
+          Очистить черновик
+        </Button>
+      </Stack>
+
+      {success && <Alert severity="success">{success}</Alert>}
+    </form>
+  );
+}
+
+export default function OrderPage({ cartItems }) {
+  const [params] = useSearchParams();
+  const { data: products, isLoading, error, retry } = useProducts();
+  const cartRequested = params.get('cart') === '1';
+  const lines = products ? getCartLines(cartItems, products) : [];
+
+  return (
+    <section className="page-stack order-page" aria-labelledby="order-title">
+      <div className="page-intro">
+        <h1 id="order-title">Заявка</h1>
+        <p>Учебная заявка без оплаты. Контакты из черновика хранятся в этом браузере.</p>
+      </div>
+      {isLoading || error ? (
+        <LoadState error={error} retry={retry} />
+      ) : (
+        <OrderForm
+          key={params.toString()}
+          products={products.filter((product) => product.isAvailable)}
+          lines={lines}
+          requestedId={products.find((product) =>
+            product.isAvailable && String(product.id) === params.get('product')
+          )?.id.toString() ?? ''}
+          cartRequested={cartRequested}
+          cartBlocked={cartRequested && lines.some(({ product }) => !product?.isAvailable)}
+        />
+      )}
+    </section>
+  );
+}

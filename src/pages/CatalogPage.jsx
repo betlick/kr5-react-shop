@@ -1,143 +1,41 @@
+import { useState } from 'react';
 import CatalogControls from '../components/CatalogControls';
+import LoadState from '../components/LoadState';
 import ProductList from '../components/ProductList';
+import { useProducts } from '../hooks/useProducts';
 import { getPreparedProducts } from '../utils/productUtils';
-import { useEffect, useState } from 'react';
-import { getProducts } from '../api/productsApi';
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 
+const initialFilters = { query: '', category: 'all', sort: 'default', freeOnly: false };
 
-function CatalogPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortType, setSortType] = useState('default');
-  const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
+export default function CatalogPage({ onAddToCart }) {
+  const [filters, setFilters] = useState(initialFilters);
+  const { data, isLoading, error, retry } = useProducts();
+  const visibleProducts = getPreparedProducts(data ?? [], filters);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadProducts() {
-      try {
-        setIsLoading(true);
-        setError('');
-
-        const loadedProducts = await getProducts({
-          signal: controller.signal
-        });
-
-        setProducts(loadedProducts);
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          return;
-        }
-
-        setError(err.message || 'Не удалось загрузить товары.');
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadProducts();
-
-    return () => {
-      controller.abort();
-    };
-  }, [reloadKey]);
-
-  function handleRetry() {
-    setReloadKey((prevKey) => prevKey + 1);
+  function changeFilter(name, value) {
+    setFilters((previous) => ({ ...previous, [name]: value }));
   }
-
-
-  const visibleProducts = getPreparedProducts(
-    products,
-    searchQuery,
-    selectedCategory,
-    sortType
-  );
-
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
-
-    if (!savedCount) {
-      return 0;
-    }
-
-    return Number(savedCount) || 0;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
-
-
-
-  function handleAddToCart(product) {
-    console.log(`Товар добавлен: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
-  }
-
-  if (isLoading) {
-    return (
-      <main className="app-main">
-        <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
-          <CircularProgress />
-          <Typography sx={{ mt: 2 }}>Загрузка товаров...</Typography>
-        </Box>
-      </main>
-    );
-  }
-
-
-  if (error) {
-    return (
-      <main className="app-main">
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          <Alert severity="error">
-            Не удалось загрузить каталог: {error}
-          </Alert>
-
-          <Button variant="contained" type="button" onClick={handleRetry}>
-            Попробовать снова
-          </Button>
-        </Box>
-      </main>
-    );
-  }
-
 
   return (
-    <main className="app-main">
-      <section className="catalog-page">
-        <div className="catalog-page__header">
-          <h2>Каталог товаров</h2>
-          <p>
-            Найдено товаров: <strong>{visibleProducts.length}</strong>
-          </p>
-          <p>
-            Добавлено товаров: <strong>{addedCount}</strong>
-          </p>
-        </div>
+    <section className="page-stack" aria-labelledby="catalog-title">
+      <div className="page-intro">
+        <h1 id="catalog-title">Каталог битов</h1>
+        <p>Выберите инструментал и послушайте его на странице бита. Цены учебные.</p>
+      </div>
 
-        <CatalogControls
-          searchQuery={searchQuery}
-          selectedCategory={selectedCategory}
-          sortType={sortType}
-          onSearchChange={setSearchQuery}
-          onCategoryChange={setSelectedCategory}
-          onSortChange={setSortType}
-        />
-
-        <ProductList
-          products={visibleProducts}
-          onAddToCart={handleAddToCart}
-        />
-      </section>
-    </main>
+      {isLoading || error ? (
+        <LoadState error={error} retry={retry} />
+      ) : (
+        <>
+          <CatalogControls
+            filters={filters}
+            onChange={changeFilter}
+            onReset={() => setFilters(initialFilters)}
+          />
+          <p className="results-count" role="status">Найдено битов: {visibleProducts.length}</p>
+          <ProductList products={visibleProducts} onAddToCart={onAddToCart} />
+        </>
+      )}
+    </section>
   );
 }
-
-export default CatalogPage;

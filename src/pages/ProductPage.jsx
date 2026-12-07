@@ -1,156 +1,60 @@
 import { Link, useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { getProductById } from '../api/productsApi';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardMedia,
-  Chip,
-  CircularProgress,
-  Stack,
-  Typography
-} from '@mui/material';
+import { Button, Chip, Stack, Typography } from '@mui/material';
+import BeatPreview from '../components/BeatPreview';
+import LoadState from '../components/LoadState';
+import { useProducts } from '../hooks/useProducts';
+import { categories, formatPrice } from '../utils/productUtils';
 
-
-
-function ProductPage() {
+export default function ProductPage({ onAddToCart }) {
   const { productId } = useParams();
+  const { data: product, isLoading, error, retry } = useProducts(productId);
 
-  const [product, setProduct] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadProduct() {
-      try {
-        setIsLoading(true);
-        setError('');
-
-        const loadedProduct = await getProductById(productId, {
-          signal: controller.signal
-        });
-
-        setProduct(loadedProduct);
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          return;
-        }
-
-        setError(err.message || 'Не удалось загрузить товар.');
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadProduct();
-
-    return () => {
-      controller.abort();
-    };
-  }, [productId, reloadKey]);
-
-  function handleRetry() {
-    setReloadKey((prevKey) => prevKey + 1);
+  if (isLoading || error) {
+    return <LoadState error={error} retry={retry} label="Загрузка бита" />;
   }
-
-  if (isLoading) {
-    return (
-      <main className="app-main">
-        <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
-          <CircularProgress />
-          <Typography sx={{ mt: 2 }}>Загрузка товара...</Typography>
-        </Box>
-      </main>
-    );
-  }
-
-
-  if (error) {
-    return (
-      <main className="app-main">
-        <Stack spacing={2}>
-          <Alert severity="error">Не удалось загрузить товар: {error}</Alert>
-
-          <Button variant="contained" onClick={handleRetry}>
-            Попробовать снова
-          </Button>
-        </Stack>
-      </main>
-    );
-  }
-
 
   if (!product) {
     return (
-      <main className="app-main">
-        <section className="product-page">
-          <h2>Товар не найден</h2>
-          <p>
-            Проверьте адрес страницы или вернитесь в каталог.
-          </p>
-
-          <Link className="button-link" to="/catalog">
-            Вернуться в каталог
-          </Link>
-        </section>
-      </main>
+      <section className="empty-panel">
+        <h1>Товар не найден</h1>
+        <p>Проверьте адрес страницы или выберите другой бит.</p>
+        <Button component={Link} to="/catalog" variant="contained">Вернуться в каталог</Button>
+      </section>
     );
   }
 
-
   return (
-    <main className="app-main">
-      <Stack spacing={2}>
-        <Button component={Link} to="/catalog" variant="text">
-          ← Назад в каталог
-        </Button>
-
-        <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '360px 1fr' } }}>
-          {product.image && (
-            <CardMedia
-              component="img"
-              image={product.image}
-              alt={product.title}
-              sx={{ height: { xs: 240, md: '100%' }, objectFit: 'cover' }}
-            />
-          )}
-
-          <CardContent>
-            <Typography variant="h4" component="h2" gutterBottom>
-              {product.title}
-            </Typography>
-
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              {product.description}
-            </Typography>
-
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
-              <Chip label={product.category} variant="outlined" />
-              <Chip
-                label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-                color={product.isAvailable ? 'success' : 'default'}
-              />
-              <Chip label={`Рейтинг ${product.rating}`} color="secondary" variant="outlined" />
-            </Stack>
-
-            <Typography variant="h5" component="p" sx={{ mb: 2 }}>
-              {product.price.toLocaleString('ru-RU')} руб.
-            </Typography>
-
-            <Button component={Link} to="/order" variant="contained">
-              Оставить заявку
+    <section className="page-stack">
+      <Button className="back-link" component={Link} to="/catalog">← Назад в каталог</Button>
+      <div className="product-layout">
+        <BeatPreview key={product.id} product={product} />
+        <div className="product-details">
+          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+            <Chip label={categories[product.category] ?? product.category} variant="outlined" />
+            <Chip label={product.isAvailable ? 'Доступен для заявки' : 'Нет в наличии'} />
+            {product.isFree && <Chip label="Free" size="small" />}
+          </Stack>
+          <h1>{product.name}</h1>
+          <Typography color="text.secondary">{product.title}</Typography>
+          <Typography>{product.description}</Typography>
+          <dl className="beat-facts">
+            <div><dt>Автор</dt><dd>{product.author}</dd></div>
+            <div><dt>Учебный рейтинг</dt><dd>{product.rating.toLocaleString('ru-RU')} / 5</dd></div>
+            <div><dt>Учебная цена</dt><dd>{formatPrice(product.price)}</dd></div>
+          </dl>
+          <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+            <Button variant="contained" disabled={!product.isAvailable} onClick={() => onAddToCart(product)}>
+              В корзину
             </Button>
-          </CardContent>
-        </Card>
-      </Stack>
-    </main>
+            {product.isAvailable && (
+              <Button component={Link} to={`/order?product=${product.id}`} variant="outlined">Оставить заявку</Button>
+            )}
+          </Stack>
+          <Typography variant="body2" color="text.secondary">
+            Условия использования уточняйте у автора. Пометка free зависит от условий его лицензии.
+          </Typography>
+        </div>
+      </div>
+    </section>
   );
 }
-
-export default ProductPage;

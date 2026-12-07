@@ -1,47 +1,34 @@
-export function searchProducts(products, query) {
-  const normalizedQuery = query.trim().toLowerCase();
+export const categories = {
+  'nine-vicious': 'Nine Vicious',
+  untiljapan: 'UntilJapan',
+  other: 'Другие стили'
+};
 
-  if (normalizedQuery === '') {
-    return products;
-  }
+const rubles = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 0
+});
 
-  return products.filter((product) =>
-    product.title.toLowerCase().includes(normalizedQuery)
+export function formatPrice(price) {
+  return rubles.format(price);
+}
+
+export function publicAsset(path) {
+  return `${import.meta.env.BASE_URL}${path}`;
+}
+
+export function getPreparedProducts(products, { query, category, sort, freeOnly }) {
+  const search = query.trim().toLowerCase();
+  const result = products.filter((product) =>
+    product.title.toLowerCase().includes(search) &&
+    (category === 'all' || product.category === category) &&
+    (!freeOnly || product.isFree)
   );
-}
 
-export function filterProductsByCategory(products, category) {
-  if (category === 'all') {
-    return products;
-  }
-
-  return products.filter((product) => product.category === category);
-}
-
-export function sortProducts(products, sortType) {
-  const productsCopy = [...products];
-
-  if (sortType === 'price-asc') {
-    return productsCopy.sort((a, b) => a.price - b.price);
-  }
-
-  if (sortType === 'price-desc') {
-    return productsCopy.sort((a, b) => b.price - a.price);
-  }
-
-  if (sortType === 'title-asc') {
-    return productsCopy.sort((a, b) => a.title.localeCompare(b.title));
-  }
-
-  return productsCopy;
-}
-
-export function getPreparedProducts(products, query, category, sortType) {
-  let result = [...products];
-
-  result = searchProducts(result, query);
-  result = filterProductsByCategory(result, category);
-  result = sortProducts(result, sortType);
+  if (sort === 'price-asc') return result.sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc') return result.sort((a, b) => b.price - a.price);
+  if (sort === 'title-asc') return result.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 
   return result;
 }

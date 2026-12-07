@@ -1,29 +1,25 @@
-export function validateOrderForm(formData) {
+export function validateOrderForm({ name, email, phone, comment, consent }) {
   const errors = {};
+  const phoneDigits = phone.replace(/\D/g, '');
 
-  const name = formData.name.trim();
-  const email = formData.email.trim();
-  const phone = formData.phone.trim();
-  const comment = formData.comment.trim();
-
-  if (name.length < 2) {
-    errors.name = 'Введите имя не короче 2 символов.';
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    errors.name = 'Введите имя длиной от 2 до 100 символов.';
   }
 
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254) {
     errors.email = 'Введите корректный e-mail.';
   }
 
-  const phonePattern = /^[0-9+\-()\s]+$/;
-
-  if (phone.length < 6 || !phonePattern.test(phone)) {
-    errors.phone = 'Введите корректный номер телефона.';
+  if (!/^\+?[0-9()\s-]+$/.test(phone.trim()) || phoneDigits.length < 10 || phoneDigits.length > 15) {
+    errors.phone = 'Введите телефон с 10–15 цифрами.';
   }
 
-  if (comment.length > 0 && comment.length < 10) {
-    errors.comment = 'Комментарий должен содержать не менее 10 символов или быть пустым.';
+  if (comment.trim().length > 500) {
+    errors.comment = 'Сократите комментарий до 500 символов.';
+  }
+
+  if (!consent) {
+    errors.consent = 'Подтвердите, что заявка учебная.';
   }
 
   return errors;

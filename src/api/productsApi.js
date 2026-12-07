@@ -1,22 +1,44 @@
-const PRODUCTS_URL = '/products.json';
+const PRODUCTS_URL = `${import.meta.env.BASE_URL}products.json`;
 
-async function requestJson(url, options = {}) {
+async function requestJson(url, options) {
   const response = await fetch(url, options);
 
   if (!response.ok) {
-    throw new Error(`Ошибка HTTP: ${response.status}`);
+    throw new Error(`Ошибка HTTP ${response.status}.`);
   }
 
-  return response.json();
+  try {
+    return await response.json();
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error('Сервер вернул данные каталога в неверном формате.');
+    }
+    throw error;
+  }
+}
+
+function isProduct(product) {
+  return Number.isSafeInteger(product?.id) &&
+    Number.isFinite(product.price) &&
+    Number.isFinite(product.rating) &&
+    typeof product.isAvailable === 'boolean' &&
+    ['name', 'title', 'image', 'category', 'youtubeId', 'author', 'description'].every(
+      (field) => typeof product[field] === 'string'
+    );
 }
 
 export async function getProducts(options = {}) {
-  return requestJson(PRODUCTS_URL, options);
+  const products = await requestJson(PRODUCTS_URL, options);
+  if (!Array.isArray(products) || !products.every(isProduct)) {
+    throw new Error('Получены некорректные данные каталога.');
+  }
+
+  return products;
 }
 
 export async function getProductById(productId, options = {}) {
-  const products = await getProducts(options);
-  const numericProductId = Number(productId);
+  if (!/^\d+$/.test(String(productId))) return null;
 
-  return products.find((product) => product.id === numericProductId) || null;
+  const products = await getProducts(options);
+  return products.find((product) => product.id === Number(productId)) ?? null;
 }
