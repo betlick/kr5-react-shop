@@ -5,7 +5,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { Link } from 'react-router-dom';
 import LoadState from '../components/LoadState';
 import { useProducts } from '../hooks/useProducts';
-import { getCartLines, getTotal, MAX_QUANTITY } from '../utils/cart';
+import { getCartSummary, MAX_QUANTITY } from '../utils/cart';
 import { formatPrice, publicAsset } from '../utils/productUtils';
 
 function CartContents({ cart }) {
@@ -13,9 +13,7 @@ function CartContents({ cart }) {
 
   if (isLoading || error) return <LoadState error={error} retry={retry} />;
 
-  const lines = getCartLines(cart.items, products);
-  const availableLines = lines.filter(({ product }) => product?.isAvailable);
-  const canOrder = availableLines.length === lines.length;
+  const { lines, total, hasUnavailable } = getCartSummary(cart.items, products);
 
   return (
     <div className="cart-layout">
@@ -61,9 +59,9 @@ function CartContents({ cart }) {
       </ul>
       <aside className="cart-summary">
         <h2>Итого</h2>
-        <p className="cart-total" role="status">{formatPrice(getTotal(availableLines))}</p>
+        <p className="cart-total" role="status">{formatPrice(total)}</p>
         <p className="muted">Учебные цены</p>
-        {canOrder ? (
+        {!hasUnavailable ? (
           <Button component={Link} to="/order?cart=1" variant="contained">Оформить заявку</Button>
         ) : (
           <Alert severity="warning">Удалите недоступные биты, чтобы оформить заявку.</Alert>

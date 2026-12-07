@@ -28,11 +28,11 @@ export function changeCart(items, productId, difference) {
   return items.map((item) => item.productId === productId ? { productId, quantity } : item);
 }
 
-export function getCartLines(items, products) {
+export function getCartSummary(items, products) {
   const byId = new Map(products.map((product) => [product.id, product]));
-  return items.map((item) => ({ ...item, product: byId.get(item.productId) }));
-}
+  const lines = items.map((item) => ({ ...item, product: byId.get(item.productId) }));
+  const available = lines.filter(({ product }) => product?.isAvailable);
+  const total = available.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
 
-export function getTotal(lines) {
-  return lines.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
+  return { lines, total, hasUnavailable: available.length !== lines.length };
 }
