@@ -1,32 +1,35 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { Button, Stack } from '@mui/material';
 import { Link } from 'react-router-dom';
+import PhotoGallery from '../components/PhotoGallery';
+import RecordArt from '../components/RecordArt';
 
-function HomePage() {
+export default function HomePage() {
   return (
-    <main className="app-main">
-      <Paper elevation={2} sx={{ p: 4 }}>
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          <Typography variant="h4" component="h2">
-            Учебный интернет-магазин на React
-          </Typography>
-
-          <Typography color="text.secondary">
-            SPA-версия интернет-магазина, который ранее был реализован на HTML, CSS и JavaScript.
-          </Typography>
-
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <Button component={Link} to="/catalog" variant="contained">
-              Перейти в каталог
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>Звук для<br />вашего <em>трека.</em></h1>
+          <p>Подберите инструментал для записи, послушайте превью и оформите заявку на лицензию.</p>
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <Button component={Link} to="/catalog" variant="contained" endIcon={<ArrowForwardIcon />}>
+              Слушать биты
             </Button>
-
-            <Button component={Link} to="/order" variant="outlined">
-              Оставить заявку
-            </Button>
+            <Button component={Link} to="/order" variant="outlined">Оставить заявку</Button>
           </Stack>
-        </Box>
-      </Paper>
-    </main>
+        </div>
+        <RecordArt />
+      </section>
+      <section className="home-catalog" aria-labelledby="home-catalog-title">
+        <div className="section-heading">
+          <div>
+            <h2 id="home-catalog-title">Каталог битов</h2>
+            <p>Nine Vicious, UntilJapan и другие стили.</p>
+          </div>
+          <Button component={Link} to="/catalog" endIcon={<ArrowForwardIcon />}>Весь каталог</Button>
+        </div>
+        <PhotoGallery />
+      </section>
+    </>
   );
 }
-
-export default HomePage;
