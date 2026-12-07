@@ -1,7 +1,7 @@
 import { Alert } from '@mui/material';
 import ProductCard from './ProductCard';
 
-export default function ProductList({ products, cartQuantities, onAddToCart }) {
+export default function ProductList({ products, cartQuantities, onQuantityChange }) {
   if (products.length === 0) {
     return <Alert severity="info">По выбранным условиям биты не найдены.</Alert>;
   }
@@ -13,7 +13,7 @@ export default function ProductList({ products, cartQuantities, onAddToCart }) {
           key={product.id}
           product={product}
           quantity={cartQuantities.get(product.id) ?? 0}
-          onAddToCart={onAddToCart}
+          onQuantityChange={onQuantityChange}
         />
       ))}
     </div>

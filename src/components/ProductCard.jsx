@@ -5,7 +5,7 @@ import AddToCart from './AddToCart';
 import BeatCover from './BeatCover';
 import { categories, formatPrice } from '../utils/productUtils';
 
-export default function ProductCard({ product, quantity, onAddToCart }) {
+export default function ProductCard({ product, quantity, onQuantityChange }) {
   const productUrl = `/catalog/${product.id}`;
 
   return (
@@ -26,7 +26,7 @@ export default function ProductCard({ product, quantity, onAddToCart }) {
       </CardContent>
       <CardActions className="beat-card-actions">
         <Typography component="p" sx={{ fontWeight: 800 }}>{formatPrice(product.price)}</Typography>
-        <AddToCart product={product} quantity={quantity} onAdd={onAddToCart} />
+        <AddToCart product={product} quantity={quantity} onQuantityChange={onQuantityChange} />
       </CardActions>
     </Card>
   );

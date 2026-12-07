@@ -1,23 +1,53 @@
+import { useLayoutEffect, useRef } from 'react';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
-import { Button, Stack, Typography } from '@mui/material';
-import { MAX_QUANTITY } from '../utils/cart';
+import { Button } from '@mui/material';
+import QuantityControls from './QuantityControls';
 
-export default function AddToCart({ product, quantity, onAdd, variant = 'outlined', size = 'small' }) {
+export default function AddToCart({
+  product, quantity, onQuantityChange, variant = 'outlined', size = 'small'
+}) {
+  const actionButton = useRef(null);
+  const restoreFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    if (restoreFocus.current) {
+      restoreFocus.current = false;
+      actionButton.current?.focus();
+    }
+  }, [quantity]);
+
+  function changeQuantity(difference, event) {
+    // При замене кнопки сохраняем возможность продолжать работу с клавиатуры.
+    if (event.detail === 0 && (quantity === 0 || quantity + difference === 0)) {
+      restoreFocus.current = true;
+    }
+    onQuantityChange(product, difference);
+  }
+
+  if (quantity > 0) {
+    return (
+      <QuantityControls
+        name={product.name}
+        quantity={quantity}
+        minQuantity={0}
+        canIncrease={product.isAvailable}
+        onChange={changeQuantity}
+        increaseButtonRef={actionButton}
+      />
+    );
+  }
+
   return (
-    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <Button
-        type="button"
-        startIcon={<AddShoppingCartIcon />}
-        variant={variant}
-        size={size}
-        disabled={!product.isAvailable || quantity >= MAX_QUANTITY}
-        onClick={() => onAdd(product)}
-      >
-        {product.isAvailable ? 'В корзину' : 'Недоступно'}
-      </Button>
-      <Typography component="span" variant="caption" color="text.secondary" role="status" sx={{ whiteSpace: 'nowrap' }}>
-        {quantity > 0 ? `В корзине: ${quantity}` : ''}
-      </Typography>
-    </Stack>
+    <Button
+      ref={actionButton}
+      type="button"
+      startIcon={<AddShoppingCartIcon />}
+      variant={variant}
+      size={size}
+      disabled={!product.isAvailable}
+      onClick={(event) => changeQuantity(1, event)}
+    >
+      {product.isAvailable ? 'В корзину' : 'Недоступно'}
+    </Button>
   );
 }

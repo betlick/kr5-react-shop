@@ -1,12 +1,11 @@
-import { Alert, Button, IconButton, Stack, Typography } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
+import { Alert, Button, IconButton, Typography } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { Link } from 'react-router-dom';
 import BeatCover from '../components/BeatCover';
 import LoadState from '../components/LoadState';
+import QuantityControls from '../components/QuantityControls';
 import { useProducts } from '../hooks/useProducts';
-import { getCartSummary, MAX_QUANTITY } from '../utils/cart';
+import { getCartSummary } from '../utils/cart';
 import { formatPrice } from '../utils/productUtils';
 
 function CartContents({ cart }) {
@@ -33,23 +32,11 @@ function CartContents({ cart }) {
               </Typography>
             </div>
             {product?.isAvailable && (
-              <Stack direction="row" sx={{ alignItems: 'center' }} className="quantity-controls">
-                <IconButton
-                  aria-label={`Уменьшить количество ${product.name}`}
-                  disabled={quantity <= 1}
-                  onClick={() => cart.changeQuantity(productId, -1)}
-                >
-                  <RemoveIcon fontSize="small" />
-                </IconButton>
-                <span aria-live="polite">{quantity}</span>
-                <IconButton
-                  aria-label={`Увеличить количество ${product.name}`}
-                  disabled={quantity >= MAX_QUANTITY}
-                  onClick={() => cart.changeQuantity(productId, 1)}
-                >
-                  <AddIcon fontSize="small" />
-                </IconButton>
-              </Stack>
+              <QuantityControls
+                name={product.name}
+                quantity={quantity}
+                onChange={(difference) => cart.changeQuantity(productId, difference)}
+              />
             )}
             {product?.isAvailable && <strong>{formatPrice(product.price * quantity)}</strong>}
             <IconButton aria-label={`Удалить ${product?.name ?? `бит №${productId}`}`} onClick={() => cart.remove(productId)}>

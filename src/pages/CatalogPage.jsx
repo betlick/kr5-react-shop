@@ -7,7 +7,7 @@ import { getPreparedProducts } from '../utils/productUtils';
 
 const initialFilters = { query: '', category: 'all', sort: 'default', freeOnly: false };
 
-export default function CatalogPage({ cartQuantities, onAddToCart }) {
+export default function CatalogPage({ cartQuantities, onQuantityChange }) {
   const [filters, setFilters] = useState(initialFilters);
   const { data, isLoading, error, retry } = useProducts();
   const visibleProducts = getPreparedProducts(data ?? [], filters);
@@ -36,7 +36,7 @@ export default function CatalogPage({ cartQuantities, onAddToCart }) {
           <ProductList
             products={visibleProducts}
             cartQuantities={cartQuantities}
-            onAddToCart={onAddToCart}
+            onQuantityChange={onQuantityChange}
           />
         </>
       )}

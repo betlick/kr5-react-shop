@@ -6,7 +6,7 @@ import LoadState from '../components/LoadState';
 import { useProducts } from '../hooks/useProducts';
 import { categories, formatPrice } from '../utils/productUtils';
 
-export default function ProductPage({ cartQuantities, onAddToCart }) {
+export default function ProductPage({ cartQuantities, onQuantityChange }) {
   const { productId } = useParams();
   const { data: product, isLoading, error, retry } = useProducts(productId);
 
@@ -47,7 +47,7 @@ export default function ProductPage({ cartQuantities, onAddToCart }) {
             <AddToCart
               product={product}
               quantity={cartQuantities.get(product.id) ?? 0}
-              onAdd={onAddToCart}
+              onQuantityChange={onQuantityChange}
               variant="contained"
               size="medium"
             />

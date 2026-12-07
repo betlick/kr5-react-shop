@@ -21,8 +21,8 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  function addToCart(product) {
-    if (product.isAvailable) cart.changeQuantity(product.id, 1);
+  function changeProductQuantity(product, difference) {
+    if (difference < 0 || product.isAvailable) cart.changeQuantity(product.id, difference);
   }
 
   return (
@@ -35,11 +35,11 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route
               path="/catalog"
-              element={<CatalogPage cartQuantities={cartQuantities} onAddToCart={addToCart} />}
+              element={<CatalogPage cartQuantities={cartQuantities} onQuantityChange={changeProductQuantity} />}
             />
             <Route
               path="/catalog/:productId"
-              element={<ProductPage cartQuantities={cartQuantities} onAddToCart={addToCart} />}
+              element={<ProductPage cartQuantities={cartQuantities} onQuantityChange={changeProductQuantity} />}
             />
             <Route path="/order" element={<OrderPage cartItems={cart.items} />} />
             <Route path="/cart" element={<CartPage cart={cart} />} />
